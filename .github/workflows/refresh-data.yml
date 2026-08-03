@@ -1,0 +1,30 @@
+name: Refresh parking data
+
+on:
+  schedule:
+    # Mondays 06:00 UTC (~1-2am US Eastern). Cambridge's meter rates/hours
+    # change infrequently; this just catches drift over time.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run fetch-data
+      - name: Commit changes if any
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          git diff --cached --quiet || git commit -m "Refresh Cambridge parking data"
+          git push
