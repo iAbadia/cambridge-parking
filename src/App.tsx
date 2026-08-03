@@ -8,7 +8,7 @@ import StreetList from './components/StreetList'
 import Legend from './components/Legend'
 import Disclaimer from './components/Disclaimer'
 import { useParkingData } from './hooks/useParkingData'
-import type { ParkingSpace } from './lib/parking'
+import type { StreetSegment } from './lib/parking'
 
 function nowDay(): number {
   return new Date().getDay()
@@ -20,7 +20,7 @@ function nowMinutes(): number {
 }
 
 function App() {
-  const { spaces, generatedAt, error } = useParkingData()
+  const { segments, generatedAt, error } = useParkingData()
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [day, setDay] = useState(nowDay)
   const [minutes, setMinutes] = useState(nowMinutes)
@@ -54,14 +54,10 @@ function App() {
   }, [])
 
   const handleSelectStreet = useCallback(
-    (streetSpaces: ParkingSpace[]) => {
-      if (!map || streetSpaces.length === 0) return
-      if (streetSpaces.length === 1) {
-        map.flyTo({ center: [streetSpaces[0].lon, streetSpaces[0].lat], zoom: 18 })
-        return
-      }
-      const lons = streetSpaces.map((s) => s.lon)
-      const lats = streetSpaces.map((s) => s.lat)
+    (streetSegments: StreetSegment[]) => {
+      if (!map || streetSegments.length === 0) return
+      const lons = streetSegments.flatMap((s) => s.geometry.map((pt) => pt[0]))
+      const lats = streetSegments.flatMap((s) => s.geometry.map((pt) => pt[1]))
       map.fitBounds(
         [
           [Math.min(...lons), Math.min(...lats)],
@@ -77,18 +73,19 @@ function App() {
     <div className="relative h-screen w-screen bg-neutral-100">
       <MapErrorBoundary>
         <MapView onMapReady={onMapReady} />
-        {map && spaces && <ParkingLayer map={map} spaces={spaces} day={day} minutes={minutes} />}
+        {map && segments && <ParkingLayer map={map} segments={segments} day={day} minutes={minutes} />}
       </MapErrorBoundary>
 
       <div className="pointer-events-none absolute inset-0 flex">
-        {spaces && <StreetList spaces={spaces} day={day} minutes={minutes} onSelectStreet={handleSelectStreet} />}
+        {segments && <StreetList segments={segments} day={day} minutes={minutes} onSelectStreet={handleSelectStreet} />}
 
         <div className="pointer-events-none flex flex-1 flex-col justify-between p-4">
           <div className="flex flex-col items-start gap-3">
             <div className="pointer-events-auto rounded-xl bg-white/95 px-4 py-2 shadow-lg backdrop-blur">
               <h1 className="text-lg font-bold leading-tight text-neutral-900">Cambridge Free Parking</h1>
               <p className="text-xs text-neutral-500">
-                Metered spaces{generatedAt ? ` · data refreshed ${new Date(generatedAt).toLocaleDateString()}` : ''}
+                Cambridge, UK · on-street parking from OpenStreetMap
+                {generatedAt ? ` · refreshed ${new Date(generatedAt).toLocaleDateString()}` : ''}
               </p>
             </div>
             <TimeControls day={day} minutes={minutes} live={live} onSetDay={handleSetDay} onSetMinutes={handleSetMinutes} onNow={handleNow} />
@@ -101,7 +98,7 @@ function App() {
         </div>
       </div>
 
-      {!spaces && !error && (
+      {!segments && !error && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="rounded-lg bg-white/95 px-4 py-2 text-sm text-neutral-600 shadow-lg">Loading parking data…</div>
         </div>

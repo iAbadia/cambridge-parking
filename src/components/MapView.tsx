@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react'
 import { Map as MapLibreMap, NavigationControl, GeolocateControl, ScaleControl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-const CAMBRIDGE_CENTER: [number, number] = [-71.1094, 42.377]
+const CAMBRIDGE_CENTER: [number, number] = [0.1218, 52.2053]
 const CAMBRIDGE_BOUNDS: [[number, number], [number, number]] = [
-  [-71.19, 42.33],
-  [-71.02, 42.44],
+  [0.03, 52.12],
+  [0.22, 52.27],
 ]
 
 const BASEMAP_STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
@@ -34,7 +34,7 @@ export default function MapView({ onMapReady }: MapViewProps) {
 
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
     map.addControl(new GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'top-right')
-    map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-left')
+    map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left')
 
     map.on('load', () => {
       mapRef.current = map

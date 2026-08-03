@@ -1,33 +1,33 @@
 import { useMemo, useState } from 'react'
-import { getStatus, type ParkingSpace } from '../lib/parking'
+import { getStatus, type StreetSegment } from '../lib/parking'
 
 interface StreetSummary {
   street: string
-  spaces: ParkingSpace[]
+  segments: StreetSegment[]
   free: number
   enforced: number
   unknown: number
 }
 
 interface StreetListProps {
-  spaces: ParkingSpace[]
+  segments: StreetSegment[]
   day: number
   minutes: number
-  onSelectStreet: (spaces: ParkingSpace[]) => void
+  onSelectStreet: (segments: StreetSegment[]) => void
 }
 
 type SortMode = 'most-free' | 'name'
 
-export default function StreetList({ spaces, day, minutes, onSelectStreet }: StreetListProps) {
+export default function StreetList({ segments, day, minutes, onSelectStreet }: StreetListProps) {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortMode>('most-free')
 
   const summaries = useMemo(() => {
-    const byStreet = new Map<string, ParkingSpace[]>()
-    for (const space of spaces) {
-      const list = byStreet.get(space.street)
-      if (list) list.push(space)
-      else byStreet.set(space.street, [space])
+    const byStreet = new Map<string, StreetSegment[]>()
+    for (const segment of segments) {
+      const list = byStreet.get(segment.name)
+      if (list) list.push(segment)
+      else byStreet.set(segment.name, [segment])
     }
 
     const result: StreetSummary[] = []
@@ -35,23 +35,23 @@ export default function StreetList({ spaces, day, minutes, onSelectStreet }: Str
       let free = 0
       let enforced = 0
       let unknown = 0
-      for (const space of list) {
-        const status = getStatus(space, day, minutes)
+      for (const segment of list) {
+        const status = getStatus(segment, day, minutes)
         if (status === 'free') free++
         else if (status === 'enforced') enforced++
         else unknown++
       }
-      result.push({ street, spaces: list, free, enforced, unknown })
+      result.push({ street, segments: list, free, enforced, unknown })
     }
     return result
-  }, [spaces, day, minutes])
+  }, [segments, day, minutes])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     const list = q ? summaries.filter((s) => s.street.toLowerCase().includes(q)) : summaries
     const sorted = [...list]
     if (sort === 'most-free') {
-      sorted.sort((a, b) => b.free / b.spaces.length - a.free / a.spaces.length || b.free - a.free)
+      sorted.sort((a, b) => b.free / b.segments.length - a.free / a.segments.length || b.free - a.free)
     } else {
       sorted.sort((a, b) => a.street.localeCompare(b.street))
     }
@@ -87,12 +87,12 @@ export default function StreetList({ spaces, day, minutes, onSelectStreet }: Str
       <div className="flex-1 overflow-y-auto">
         {filtered.length === 0 && <div className="p-4 text-sm text-neutral-500">No streets match “{query}”.</div>}
         {filtered.map((s) => {
-          const total = s.spaces.length
+          const total = s.segments.length
           const pct = total ? (s.free / total) * 100 : 0
           return (
             <button
               key={s.street}
-              onClick={() => onSelectStreet(s.spaces)}
+              onClick={() => onSelectStreet(s.segments)}
               className="block w-full border-b border-neutral-100 px-3 py-2 text-left hover:bg-neutral-50"
             >
               <div className="flex items-baseline justify-between">

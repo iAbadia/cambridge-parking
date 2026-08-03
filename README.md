@@ -1,52 +1,50 @@
 # Cambridge Free Parking
 
-Shows which of Cambridge, MA's ~3,300 metered on-street parking spaces are free
-(no payment or time limit in effect) for a given day of week and time.
+Shows which on-street parking in Cambridge, UK is free (no restriction in
+effect) for a given day of week and time.
 
 Live at: https://iabadia.github.io/cambridge-parking/
 
 ## Scope
 
-Cambridge's [Open Data Portal](https://data.cambridgema.gov) doesn't publish a
-citywide dataset of parking-regulation signage — no-parking zones,
-permit-only blocks, and time-limit signs aren't structured data anywhere. The
-only dataset with real per-location day/time enforcement rules is **Metered
-Parking Spaces**, so that's what this app covers. It does not know about:
+Cambridge, UK doesn't publish on-street parking restrictions as open data —
+the council's official portal (Cambridgeshire Insight) is unreachable, and
+its one relevant dataset was a stale 2014 space-count CSV that wouldn't have
+helped anyway. The only usable source is **OpenStreetMap**, where
+contributors tag streets with the `parking:*` scheme
+([wiki](https://wiki.openstreetmap.org/wiki/Key:parking:condition)) —
+whether parking is allowed per side of the street, under what condition
+(residents-only, no parking, etc.), and occasionally an actual day/time rule.
 
-- Resident-permit-only streets (only rough 14-neighborhood boundary outlines
-  exist, with no per-street hours)
-- Street cleaning bans (the schedule only exists as an annual PDF, not
-  structured data)
-- Any other posted signage
+Coverage is real but sparse: as of writing, only ~230 street sides across
+~116 streets have any tagged parking information, and only a couple carry
+an actual conditional day/time rule — most tagged sides are simply "always
+allowed" or "never allowed". Streets with no OSM tagging don't appear at
+all. Because it's community-maintained, this should improve over time as
+more of Cambridge gets surveyed — which is also why this refreshes on a
+schedule rather than being a one-off snapshot.
 
 Always check posted signage before relying on this.
 
 ## How it works
 
-- `scripts/fetch-parking-data.mjs` pulls the **Metered Parking Spaces** and
-  **Street Centerline** datasets from Cambridge's Socrata API, matches each
-  meter to its nearest street (the meter dataset has no street name field),
-  parses the free-text operating-hours field into structured day/time rules,
-  and writes `public/data/metered-parking.json`.
+- `scripts/fetch-parking-data.mjs` queries the Overpass API for every way
+  tagged with `parking:*`/`parking:condition:*`/`parking:lane:*` within a
+  bounding box around Cambridge, interprets each side's tags into a
+  free/restricted/conditional status (parsing the OSM
+  `access:conditional` opening-hours-style rules where present), and writes
+  `public/data/street-parking.json`.
 - The frontend (Vite + React + MapLibre GL) loads that JSON and, client-side,
-  computes free/enforced/unknown status per meter for whatever day/time is
-  selected.
+  computes free/restricted/unknown status per street segment for whatever
+  day/time is selected.
 - A scheduled GitHub Action (`.github/workflows/refresh-data.yml`) reruns the
   fetch script weekly and commits the data file if it changed, which
-  triggers a redeploy.
-
-### Operating-hours parsing assumption
-
-When a meter's operating-hours text gives a time range but no explicit day
-range (the common case), it's assumed to be enforced Monday–Saturday, free
-Sunday. This matches every day-qualified example in the live dataset (none
-mention Sunday) and standard Cambridge/Boston meter signage convention. It's
-called out in the app's disclaimer, not hidden.
+  triggers a redeploy — so new OSM tagging shows up here automatically.
 
 ## Development
 
 ```sh
 npm install
-npm run fetch-data   # refresh public/data/metered-parking.json
+npm run fetch-data   # refresh public/data/street-parking.json
 npm run dev
 ```

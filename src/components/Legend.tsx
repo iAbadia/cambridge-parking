@@ -5,10 +5,10 @@ export default function Legend() {
         <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" /> Free right now
       </div>
       <div className="mt-1 flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-red-600" /> Paid / enforced
+        <span className="h-2.5 w-2.5 rounded-full bg-red-600" /> Restricted now
       </div>
       <div className="mt-1 flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-neutral-400" /> Hours unknown
+        <span className="h-2.5 w-2.5 rounded-full bg-neutral-400" /> Unknown
       </div>
     </div>
   )

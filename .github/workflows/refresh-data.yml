@@ -2,8 +2,9 @@ name: Refresh parking data
 
 on:
   schedule:
-    # Mondays 06:00 UTC (~1-2am US Eastern). Cambridge's meter rates/hours
-    # change infrequently; this just catches drift over time.
+    # Mondays 06:00 UTC. Data comes from OpenStreetMap tagging, which is
+    # community-edited on no fixed cadence; weekly is enough to pick up new
+    # surveys without hammering the Overpass API.
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
@@ -26,5 +27,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add public/data
-          git diff --cached --quiet || git commit -m "Refresh Cambridge parking data"
+          git diff --cached --quiet || git commit -m "Refresh parking data from OpenStreetMap"
           git push

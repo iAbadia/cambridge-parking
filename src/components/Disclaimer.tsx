@@ -10,11 +10,11 @@ export default function Disclaimer() {
       </button>
       {expanded && (
         <p className="mt-1.5 leading-relaxed">
-          Shows only the ~3,300 city-metered parking spaces, using the City of Cambridge's published meter
-          enforcement hours. "Free" means no payment/time-limit is in effect at the selected time — it does not
-          check resident-permit-only streets, street cleaning, or other signage, since the city doesn't publish
-          that as structured data. When a meter's hours weren't specified with a day range, we assume Mon–Sat
-          enforcement (Sunday free), matching every day-qualified example in the source data. Always check
+          Cambridge (UK) doesn't publish on-street parking restrictions as open data, so this uses OpenStreetMap's
+          community-tagged parking data instead. Coverage is incomplete and will grow over time as more streets
+          get surveyed and tagged — right now only around 230 street sides across ~116 streets have any
+          information at all, and only a couple have an actual day/time-conditional rule (most sides are simply
+          "always allowed" or "never allowed"). Streets with no tagged data don't appear at all. Always check
           posted signage.
         </p>
       )}
